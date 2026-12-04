@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeerBenelux | Het weer in de Benelux</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081525;color:#fff;font-family:Arial,sans-serif}
+header{background:#10243c;padding:22px 6%;border-bottom:1px solid #263d56}
+.logo{font-size:27px;font-weight:bold;color:#55baff}
+header p{margin:7px 0 0;color:#a8bed3;font-size:12px}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px}
+nav a{color:#d5e5f5;text-decoration:none;font-size:14px}
+main{max-width:1100px;margin:35px auto;padding:0 20px}
+h1{font-size:30px}
+.sub{color:#a8bed3}
+.panel{background:#10243c;border:1px solid #263d56;border-radius:13px;padding:22px;margin:20px 0}
+select{background:#1b3653;color:white;padding:12px;border:1px solid #42617e;border-radius:8px}
+.current{font-size:48px;font-weight:bold;margin:12px 0}
+.details{color:#b8cce0;line-height:2}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.day{background:#19334e;border-radius:10px;padding:15px;text-align:center}
+.day strong{display:block;margin-bottom:12px}
+.day .temp{font-size:20px;margin:10px}
+footer{text-align:center;color:#8da5bb;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌦️ WeerBenelux</div>
+  <p>HET WEER IN BELGIË EN NEDERLAND</p>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#verwachting">Weerverwachting</a>
+    <a href="#radar">Weerradar</a>
+    <a href="#modellen">Weermodellen</a>
+    <a href="#winter">Winterweer</a>
+  </nav>
+</header>
+
+<main id="home">
+  <h1>Het weer in de Benelux</h1>
+  <p class="sub">Actuele weersituatie en verwachtingen</p>
+
+  <section class="panel">
+    <h2>📍 Kies een stad</h2>
+    <select id="city" onchange="loadWeather()">
+      <option value="50.8503,4.3517,Brussel">Brussel</option>
+      <option value="51.0538,3.7250,Gent">Gent</option>
+      <option value="50.9375,4.0400,Aalst">Aalst</option>
+      <option value="51.2194,4.4025,Antwerpen">Antwerpen</option>
+      <option value="51.9244,4.4777,Rotterdam">Rotterdam</option>
+      <option value="52.3676,4.9041,Amsterdam">Amsterdam</option>
+      <option value="52.0907,5.1214,Utrecht">Utrecht</option>
+      <option value="52.0705,4.3007,Den Haag">Den Haag</option>
+    </select>
+    <h2 id="place">Brussel</h2>
+    <div class="current" id="temperature">-- °C</div>
+    <div id="description">Weergegevens laden...</div>
+    <div class="details" id="details"></div>
+  </section>
+
+  <section class="panel" id="verwachting">
+    <h2>📅 Verwachting komende 7 dagen</h2>
+    <div class="days" id="forecast">Even geduld...</div>
+  </section>
+
+  <section class="panel" id="radar">
+    <h2>🌧️ Weerradar</h2>
+    <p>Onze radaromgeving wordt binnenkort toegevoegd.</p>
+  </section>
+
+  <section class="panel" id="modellen">
+    <h2>🛰️ Weermodellen</h2>
+    <p>ECMWF, GFS en andere weermodellen worden hier later toegevoegd.</p>
+  </section>
+
+  <section class="panel" id="winter">
+    <h2>❄️ Winterweer</h2>
+    <p>Nieuws en verwachtingen over vorst, sneeuw en winterse neerslag.</p>
+  </section>
+</main>
+
+<footer>
+  © 2026 WeerBenelux | Weergegevens: Open-Meteo
+</footer>
+
+<script>
+const weatherNames = {
+  0:"Zonnig",1:"Overwegend zonnig",2:"Gedeeltelijk bewolkt",
+  3:"Bewolkt",45:"Mist",48:"Rijpmist",
+  51:"Lichte motregen",53:"Motregen",55:"Dichte motregen",
+  61:"Lichte regen",63:"Regen",65:"Zware regen",
+  71:"Lichte sneeuw",73:"Sneeuw",75:"Zware sneeuw",
+  80:"Regenbuien",81:"Regenbuien",82:"Zware regenbuien",
+  85:"Sneeuwbuien",86:"Zware sneeuwbuien",
+  95:"Onweer",96:"Onweer met hagel",99:"Zwaar onweer"
+};
+
+async function loadWeather(){
+  const parts=document.getElementById("city").value.split(",");
+  const [lat,lon,name]=parts;
+  document.getElementById("place").textContent=name;
+  document.getElementById("temperature").textContent="Laden...";
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+    const response=await fetch(url);
+    if(!response.ok) throw new Error("Weerdata niet beschikbaar");
+    const data=await response.json();
+    const c=data.current;
+    document.getElementById("temperature").textContent=Math.round(c.temperature_2m)+" °C";
+    document.getElementById("description").textContent=weatherNames[c.weather_code]||"Onbekend";
+    document.getElementById("details").innerHTML=
+      `Gevoelstemperatuur: ${c.apparent_temperature} °C<br>
+       Luchtvochtigheid: ${c.relative_humidity_2m}%<br>
+       Wind: ${c.wind_speed_10m} km/u<br>
+       Neerslag: ${c.precipitation} mm`;
+
+    document.getElementById("forecast").innerHTML=data.daily.time.map((date,i)=>{
+      const day=new Date(date+"T12:00:00");
+      const label=new Intl.DateTimeFormat("nl-BE",{weekday:"short",day:"numeric",month:"short"}).format(day);
+      return `<div class="day">
+        <strong>${label}</strong>
+        <div>${weatherNames[data.daily.weather_code[i]]||"Onbekend"}</div>
+        <div class="temp">${Math.round(data.daily.temperature_2m_max[i])}°</div>
+        <div>${Math.round(data.daily.temperature_2m_min[i])}°</div>
+        <small>Neerslagkans: ${data.daily.precipitation_probability_max[i]??"—"}%</small>
+      </div>`;
+    }).join("");
+  }catch(error){
+    document.getElementById("temperature").textContent="Niet beschikbaar";
+    document.getElementById("description").textContent="Controleer je internetverbinding en probeer opnieuw.";
+  }
+}
+loadWeather();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+
+media:
+  - name: images
+    label: Afbeeldingen
+    input: public/images
+    output: /images
+
+content:
+  - name: news
+    label: Weernieuws
+    type: collection
+    path: content/news
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - name: title
+        label: Titel
+        type: string
+        required: true
+      - name: date
+        label: Datum
+        type: date
+      - name: image
+        label: Foto
+        type: image
+        options:
+          media: images
+      - name: body
+        label: Artikel
+        type: rich-text
+
+  - name: homepage
+    label: Homepage
+    type: file
+    path: content/homepage.json
+    fields:
+      - name: title
+        label: Hoofdtitel
+        type: string
+      - name: introduction
+        label: Introductie
+        type: text
+
+  - name: dashboard
+    label: Dashboard
+    type: file
+    path: content/dashboard.json
+    fields:
+      - name: title
+        label: Dashboardtitel
+        type: string
+      - name: introduction
+        label: Introductie
+        type: text

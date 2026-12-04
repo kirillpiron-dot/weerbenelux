@@ -93,15 +93,17 @@ text-align:center;color:#839bb2;font-size:12px;line-height:2}
    <a href="#modellen">WEERMODELLEN</a>
    <a href="#winter">WINTERWEER</a>
    <a href="#nieuws">WEERNIEUWS</a>
+   <a href="dashboard.html">METEODASHBOARD</a>
   </nav>
  </div>
 </header>
 
 <main id="home">
  <div class="eyebrow">WEERPLATFORM BENELUX</div>
- <h1>Het weer in de Benelux</h1>
- <p class="intro">Actuele weersituatie, verwachtingen en meteorologische ontwikkelingen.</p>
-
+<h1 id="cms-title">Het weer in de Benelux</h1>
+<p class="intro" id="cms-intro">
+Actuele weersituatie, verwachtingen en meteorologische ontwikkelingen.
+</p>
  <div class="grid">
   <section class="card current">
    <div class="info">
@@ -274,7 +276,28 @@ async function loadWeather(){
   document.getElementById("updated").textContent="Controleer je internetverbinding.";
  }
 }
-loadWeather();
+async function loadCMS() {
+  try {
+    const response = await fetch("./content/homepage.json");
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    if (data.title) {
+      document.getElementById("cms-title").textContent = data.title;
+      document.title = data.title + " | WeerBenelux";
+    }
+
+    if (data.introduction) {
+      document.getElementById("cms-intro").textContent =
+        data.introduction;
+    }
+  } catch (error) {
+    console.log("CMS-inhoud tijdelijk niet beschikbaar.");
+  }
+}
+
+loadCMS();loadWeather();
 </script>
 </body>
 </html>
